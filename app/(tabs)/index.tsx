@@ -1,98 +1,250 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pedometer } from 'expo-sensors';
+import React, { useEffect, useState } from 'react';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { LineChart } from 'react-native-chart-kit';
+import { useTheme } from '../context/ThemeContext';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const screenWidth = Dimensions.get('window').width;
 
-export default function HomeScreen() {
+export default function StepCounterTab() {
+  const [steps, setSteps] = useState(0);
+  const [distance, setDistance] = useState(0);
+  const [isAvailable, setIsAvailable] = useState(false);
+  const [distanceHistory, setDistanceHistory] = useState<number[]>([]);
+  const { currentTheme } = useTheme();
+  const maxDataPoints = 15;
+
+  const styles = createStyles(currentTheme);
+
+  useEffect(() => {
+    let subscription: any;
+
+    const subscribe = async () => {
+      const pedometerAvailable = await Pedometer.isAvailableAsync();
+      setIsAvailable(pedometerAvailable);
+      
+      if (pedometerAvailable) {
+        subscription = Pedometer.watchStepCount(result => {
+          const newSteps = result.steps;
+          const newDistance = newSteps * 0.762; // Average step length in meters
+          
+          setSteps(newSteps);
+          setDistance(newDistance);
+          
+          setDistanceHistory(prev => {
+            const updated = [...prev, newDistance];
+            if (updated.length > maxDataPoints) {
+              return updated.slice(1);
+            }
+            return updated;
+          });
+        });
+      }
+    };
+
+    subscribe();
+
+    return () => {
+      subscription && subscription.remove();
+    };
+  }, []);
+
+  const chartData = {
+    labels: distanceHistory.map((_, i) => ''),
+    datasets: [{
+      data: distanceHistory.length > 0 ? distanceHistory : [0],
+      color: (opacity = 1) => `rgba(76, 175, 80, ${opacity})`,
+      strokeWidth: 2
+    }],
+    legend: ['Distance Traveled (meters)']
+  };
+
+  const chartConfig = {
+    backgroundColor: currentTheme === 'dark' ? '#1a1a1a' : '#ffffff',
+    backgroundGradientFrom: currentTheme === 'dark' ? '#2d2d2d' : '#f5f5f5',
+    backgroundGradientTo: currentTheme === 'dark' ? '#1a1a1a' : '#ffffff',
+    decimalPlaces: 1,
+    color: (opacity = 1) => `rgba(76, 175, 80, ${opacity})`,
+    labelColor: (opacity = 1) => currentTheme === 'dark' 
+      ? `rgba(255, 255, 255, ${opacity})` 
+      : `rgba(0, 0, 0, ${opacity})`,
+    style: {
+      borderRadius: 16
+    },
+    propsForDots: {
+      r: '4',
+      strokeWidth: '2',
+      stroke: '#4caf50'
+    }
+  };
+
+  if (!isAvailable) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>Step Counter</Text>
+        <Ionicons name="walk" size={80} color="#666" />
+        <Text style={styles.error}>Step counter is not available on this device</Text>
+      </View>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <View style={styles.container}>
+      <Text style={styles.title}>Step Counter</Text>
+      
+      {/* Walking Person Icon */}
+      <View style={styles.personContainer}>
+        <Ionicons 
+          name="walk" 
+          size={120} 
+          color={steps > 0 ? "#4caf50" : "#ccc"} 
+          style={steps > 0 ? styles.walkingAnimation : {}}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+        {steps > 0 && (
+          <Ionicons 
+            name="footsteps" 
+            size={40} 
+            color="#4caf50" 
+            style={styles.footstepsAnimation}
+          />
+        )}
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {/* Current Stats */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statItem}>
+          <Ionicons name="footsteps" size={24} color="#4caf50" />
+          <Text style={styles.statValue}>{steps}</Text>
+          <Text style={styles.statLabel}>Steps</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Ionicons name="navigate" size={24} color="#2196f3" />
+          <Text style={styles.statValue}>{distance.toFixed(1)}</Text>
+          <Text style={styles.statLabel}>Meters</Text>
+        </View>
+      </View>
+
+      {/* Distance Progress Graph */}
+      <View style={styles.chartContainer}>
+        <Text style={styles.chartTitle}>Distance Progress</Text>
+        <LineChart
+          data={chartData}
+          width={screenWidth - 40}
+          height={220}
+          chartConfig={chartConfig}
+          bezier
+          style={styles.chart}
+          withVerticalLines={false}
+          withHorizontalLines={true}
+          fromZero={true}
+        />
+      </View>
+
+      {/* Progress Summary */}
+      <View style={styles.summary}>
+        <Text style={styles.summaryText}>
+          You&apos;ve walked approximately {distance.toFixed(1)} meters ({steps} steps)
+        </Text>
+      </View>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+const createStyles = (theme: 'light' | 'dark') => StyleSheet.create({
+  container: {
+    flex: 1,
     alignItems: 'center',
-    gap: 8,
+    padding: 20,
+    backgroundColor: theme === 'dark' ? '#121212' : '#f8f9fa',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    color: theme === 'dark' ? '#ffffff' : '#333',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  personContainer: {
+    alignItems: 'center',
+    marginVertical: 20,
+    position: 'relative',
+  },
+  walkingAnimation: {
+    transform: [{ translateY: 0 }],
+  },
+  footstepsAnimation: {
     position: 'absolute',
+    bottom: -10,
+    right: 20,
+    opacity: 0.7,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    marginVertical: 20,
+  },
+  statItem: {
+    alignItems: 'center',
+    backgroundColor: theme === 'dark' ? '#1e1e1e' : '#fff',
+    padding: 20,
+    borderRadius: 16,
+    minWidth: 120,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: theme === 'dark' ? 0.3 : 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  statValue: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: theme === 'dark' ? '#ffffff' : '#333',
+    marginTop: 8,
+  },
+  statLabel: {
+    fontSize: 14,
+    color: theme === 'dark' ? '#cccccc' : '#666',
+    marginTop: 4,
+  },
+  chartContainer: {
+    backgroundColor: theme === 'dark' ? '#1e1e1e' : '#fff',
+    borderRadius: 16,
+    padding: 16,
+    marginVertical: 10,
+    width: '100%',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: theme === 'dark' ? 0.3 : 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  chartTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    textAlign: 'center',
+    color: theme === 'dark' ? '#ffffff' : '#333',
+  },
+  chart: {
+    borderRadius: 16,
+  },
+  summary: {
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: theme === 'dark' ? '#1b5e20' : '#e8f5e8',
+    borderRadius: 12,
+    width: '100%',
+  },
+  summaryText: {
+    textAlign: 'center',
+    color: theme === 'dark' ? '#a5d6a7' : '#2e7d32',
+    fontSize: 14,
+  },
+  error: {
+    color: theme === 'dark' ? '#ff6b6b' : 'red',
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
   },
 });

@@ -1,50 +1,45 @@
-# Welcome to your Expo app 👋
+## Sensor Fusion App
+A comprehensive React Native application that demonstrates the full capabilities of modern smartphone sensors. Built with Expo and TypeScript for optimal performance.
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## 📱 Features
+Step Counter - Real-time pedometer with distance tracking
 
-## Get started
+Location Services - GPS with search, directions, and map views
 
-1. Install dependencies
+Light Sensor - Ambient light detection with graphs
 
-   ```bash
-   npm install
-   ```
+Device Orientation - Position and movement tracking
 
-2. Start the app
+Digital Compass - Magnetic direction detection
 
-   ```bash
-   npx expo start
-   ```
+Shake Detection - Motion detection with email notifications
 
-In the output, you'll find options to open the app in a
+Weather Integration - Real-time weather data
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Battery Monitor - Power status and optimization tips
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Color Picker - Camera-based color detection
 
-## Get a fresh project
+Flashlight - Torch control with special modes
 
-When you're ready, run:
+Dark/Light Theme - Automatic theme switching
 
-```bash
-npm run reset-project
-```
+## 🛠️ Tech Stack
+Frontend: React Native with Expo
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Language: TypeScript
 
-## Learn more
+Navigation: Expo Router
 
-To learn more about developing your project with Expo, look at the following resources:
+Sensors: Expo Sensors API
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Maps: React Native Maps
 
-## Join the community
+UI: Custom components with Ionicons
 
-Join our community of developers creating universal apps.
+## 🔧 Requirements
+Node.js 16 or higher
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Expo Go app (for physical device testing)
+
+iOS/Android device with sensors
